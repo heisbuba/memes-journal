@@ -1,10 +1,14 @@
-const CACHE = "journal-shell-v4";
+const CACHE = "journal-shell-v7";
 const SHELL = [
   "/",
   "/style.css",
   "/calc.js",
   "/charts.js",
   "/app.js",
+  "/api.js",
+  "/dom.js",
+  "/tag-input.js",
+  "/icons.svg",
   "/audit.js",
   "/manifest.webmanifest",
   "/favicon.ico",

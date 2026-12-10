@@ -1,7 +1,10 @@
+import { byId, setStatus } from "./dom.js";
+import { requestApi } from "./api.js";
+import { formatDuration, formatPercent, escapeHtml, parseMarketCap, periodRange, PERIOD_OPTIONS_HTML, signClass } from "./calc.js";
+import { DEFAULT_MIN_SAMPLE, formatMarketCap, enrichTrades, filterEntries, buildPatternsReport } from "./patterns-engine.js";
+
 // Patterns page UI. Analysis lives in patterns-engine.js.
 
-const byId = id => document.getElementById(id);
-const setStatus = message => (byId("status-text").textContent = message);
 
 const OFFLINE_MESSAGE = "You're offline. Trades need a connection.";
 const LOCKED_MESSAGE_HTML = 'The session is locked. <a href="/">Unlock on the journal page</a>, then reload.';
@@ -231,25 +234,17 @@ function showOffline() {
 
 async function loadTrades() {
   setStatus("Loading...");
-  let response;
   try {
-    response = await fetch("/api/trades");
-  } catch (error) {
-    showOffline();
-    return;
-  }
-  if (response.status === 401) {
-    setContentVisible(false);
-    showMessage(LOCKED_MESSAGE_HTML);
-    setStatus("");
-    return;
-  }
-  try {
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    const trades = await response.json();
+    const trades = await requestApi("/api/trades");
     allEntries = enrichTrades(trades);
     skippedTradeCount = trades.length - allEntries.length;
   } catch (error) {
+    if (error.message == "offline") return showOffline();
+    if (error.message == "locked") {
+      setContentVisible(false);
+      showMessage(LOCKED_MESSAGE_HTML);
+      return setStatus("");
+    }
     setContentVisible(false);
     showMessage("Could not load trades. Try reloading.");
     setStatus("");

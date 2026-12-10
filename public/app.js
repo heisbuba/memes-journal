@@ -1,50 +1,28 @@
-let trades = [];
-const byId = id => document.getElementById(id);
-const setStatus = message => (byId("status-text").textContent = message);
+import "./tag-input.js";
+import { byId, setStatus } from "./dom.js";
+import { requestApi } from "./api.js";
+import { TRADE_FIELDS, escapeCsvValue, parsePercent, CURRENCY_SYMBOLS, normalizeCurrency, formatMoney, entryDateOf, computeHoldMinutes, formatDuration, calculateTrade, sum, average, formatPercent, escapeHtml, finalizeTrade, summarizeByCurrency, formatAverage, parseMarketCap, periodRange, PERIOD_OPTIONS_HTML, signClass, formatDateTime } from "./calc.js";
+import { chartSlotsHtml, uploadChart, createChartActions } from "./charts.js";
+import { selectedTradeIds, initAudit, updateAuditButton, toggleAuditSelection } from "./audit.js";
 
-// id of the form input for each trade field
-const FORM_FIELD_IDS = {
-  Entry: "trade-entry",
-  Ticker: "trade-ticker",
-  Strategy: "trade-strategy",
-  MC: "trade-entry-mc",
-  "Entry Size": "trade-entry-size",
-  SL: "trade-stop-loss",
-  TP: "trade-take-profit",
-  RRR: "trade-risk-reward",
-  PnL: "trade-pnl",
-  "Exit MC": "trade-exit-mc",
-  Exit: "trade-exit",
-  Review: "trade-review",
-  Tags: "trade-tags",
-  Notes: "trade-notes"
-};
-const fieldInput = field => byId(FORM_FIELD_IDS[field]);
+let trades = [];
+
+const tradeForm = byId("trade-form");
+const fieldInput = field => tradeForm.querySelector(`[name="${field}"]`);
+const showView = view => (document.body.dataset.view = view);
 
 const OFFLINE_MESSAGE = "You're offline. Trades need a connection.";
 
 async function callTradesApi(method, body, query = "") {
-  let response;
   try {
-    response = await fetch("/api/trades" + query, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: body ? JSON.stringify(body) : undefined
-    });
-  } catch (_) {
-    throw new Error("offline");
+    return await requestApi("/api/trades" + query, { method, body });
+  } catch (error) {
+    if (error.message == "locked") {
+      showView("locked");
+      byId("pin-input").focus();
+    }
+    throw error;
   }
-  if (response.status == 401) {
-    byId("app").style.display = "none";
-    byId("lock-screen").style.display = "grid";
-    byId("pin-input").focus();
-    throw new Error("locked");
-  }
-  if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
-    throw new Error(body.error || response.status);
-  }
-  return response.json();
 }
 
 async function loadTrades() {
@@ -52,19 +30,20 @@ async function loadTrades() {
   try {
     trades = await callTradesApi("GET");
     setStatus(trades.length + " trades");
-    byId("lock-screen").style.display = "none";
-    byId("app").style.display = "block";
+    showView("app");
   } catch (error) {
     if (error.message == "offline") {
-      if (byId("app").style.display == "block") setStatus(OFFLINE_MESSAGE);
+      if (document.body.dataset.view == "app") setStatus(OFFLINE_MESSAGE);
       else {
-        byId("lock-screen").style.display = "grid";
+        showView("locked");
         byId("lock-error").textContent = OFFLINE_MESSAGE;
       }
     } else setStatus(error.message == "locked" ? "" : "Load failed: " + error.message);
   }
   renderJournal();
 }
+
+const TIME_ORDER = ["Night", "Morning", "Afternoon", "Evening"];
 
 // one summary row per distinct value of groupKey
 function buildGroupRows(entries, groupKey) {
@@ -73,7 +52,10 @@ function buildGroupRows(entries, groupKey) {
     const label = entry.trade[groupKey] || "-";
     (groups[label] = groups[label] || []).push(entry.metrics);
   });
+  const totalOf = metricsList => sum(metricsList.map(metrics => metrics.pnl));
   return Object.entries(groups)
+    .sort(([firstLabel, first], [secondLabel, second]) =>
+      groupKey == "timeOfDay" ? TIME_ORDER.indexOf(firstLabel.split(" ")[0]) - TIME_ORDER.indexOf(secondLabel.split(" ")[0]) : totalOf(second) - totalOf(first))
     .map(([label, groupMetrics]) => {
       const wins = groupMetrics.filter(metrics => metrics.result == "Win").length;
       const totalPnl = sum(groupMetrics.map(metrics => metrics.pnl));
@@ -166,9 +148,9 @@ function renderJournal() {
     trade: { ...entry.trade, timeOfDay: entry.metrics.timeOfDay },
     metrics: entry.metrics
   }));
-  byId("time-review-table").innerHTML =
-    groupHeaderRow("Time of day") + buildGroupRows(entriesWithTimeOfDay, "timeOfDay") +
-    groupHeaderRow("Review") + buildGroupRows(closedEntries, "Review");
+  byId("time-of-day-table").innerHTML = groupHeaderRow("Time of day") + buildGroupRows(entriesWithTimeOfDay, "timeOfDay");
+  byId("review-table").innerHTML = groupHeaderRow("Review") + buildGroupRows(closedEntries, "Review");
+  fieldInput("Tags").setSuggestions(trades);
 
   byId("strategy-list").innerHTML = [...new Set(trades.map(trade => trade.Strategy).filter(Boolean))]
     .map(strategy => `<option value="${strategy.replace(/"/g, "&quot;")}">`)
@@ -234,6 +216,7 @@ function renderJournal() {
   byId("prev-page-button").disabled = currentPage <= 0;
   byId("next-page-button").disabled = currentPage >= pageCount - 1;
 
+  updateAuditButton();
   byId("trades-table").innerHTML =
     `<tr><th></th>${headerColumns.map(column =>
       `<th class="sortable" data-column="${column}">${column}${sortColumn == column ? (sortDirection > 0 ? " ▲" : " ▼") : ""}</th>`
@@ -271,9 +254,9 @@ let editingTradeId = null;
 
 function endEdit() {
   editingTradeId = null;
-  ["Ticker", "MC", "Entry Size", "SL", "TP", "RRR", "PnL", "Exit MC", "Exit", "Tags", "Notes"].forEach(
-    field => (fieldInput(field).value = "")
-  );
+  const keptValues = ["Strategy", "Review"].map(field => [field, fieldInput(field).value]);
+  tradeForm.reset();
+  keptValues.forEach(([field, value]) => (fieldInput(field).value = value));
   fieldInput("Entry").value = nowLocalInput();
   byId("save-trade-button").textContent = "Add trade";
   byId("cancel-edit-button").hidden = true;
@@ -318,7 +301,8 @@ fieldInput("Exit").onblur = () => {
   exitSuggested = false;
 };
 
-byId("save-trade-button").onclick = async () => {
+tradeForm.onsubmit = async event => {
+  event.preventDefault();
   const trade = {};
   TRADE_FIELDS.forEach(field => {
     const input = fieldInput(field);
@@ -475,7 +459,8 @@ function shakeLockCard() {
   lockCard.classList.add("shake");
 }
 
-unlockButton.onclick = async () => {
+byId("pin-form").onsubmit = async event => {
+  event.preventDefault();
   const lockError = byId("lock-error");
   lockError.textContent = "";
   setUnlocking(true);
@@ -508,17 +493,12 @@ unlockButton.onclick = async () => {
 pinToggleButton.onmousedown = event => event.preventDefault(); // keep the keyboard open
 pinToggleButton.onclick = () => setPinVisible(pinInput.type == "password");
 
-pinInput.onkeydown = event => {
-  if (event.key == "Enter") unlockButton.click();
-};
-
 byId("lock-button").onclick = async () => {
   await fetch("/api/login", { method: "DELETE" });
   trades = [];
   renderJournal();
   setStatus("");
-  byId("app").style.display = "none";
-  byId("lock-screen").style.display = "grid";
+  showView("locked");
   setPinVisible(false);
 };
 
@@ -534,6 +514,7 @@ periodSelect.onchange = event => {
   renderJournal();
 };
 
+initAudit({ getTrades: () => trades, reloadTrades: loadTrades });
 byId("reload-button").onclick = loadTrades;
 fieldInput("Entry").value = nowLocalInput();
 loadTrades();

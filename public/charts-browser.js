@@ -1,7 +1,10 @@
+import { byId, setStatus } from "./dom.js";
+import { requestApi } from "./api.js";
+import { entryDateOf, calculateTrade, formatPercent, escapeHtml, periodRange, PERIOD_OPTIONS_HTML, signClass } from "./calc.js";
+import { chartSlotsHtml, createChartActions } from "./charts.js";
+
 // Charts browser UI: filter, sort and page trades, and open their charts in the shared viewer.
 
-const byId = id => document.getElementById(id);
-const setStatus = message => (byId("status-text").textContent = message);
 
 const PAGE_SIZE = 12;
 const OFFLINE_MESSAGE = "You're offline. Trades need a connection.";
@@ -151,23 +154,13 @@ function showMessage(html) {
 
 async function loadTrades() {
   setStatus("Loading...");
-  let response;
   try {
-    response = await fetch("/api/trades");
+    entries = enrich(await requestApi("/api/trades"));
   } catch (error) {
-    if (entries.length) return setStatus(OFFLINE_MESSAGE);
+    if (error.message == "offline" && entries.length) return setStatus(OFFLINE_MESSAGE);
     setStatus("");
-    return showMessage(OFFLINE_MESSAGE);
-  }
-  if (response.status === 401) {
-    setStatus("");
-    return showMessage(LOCKED_MESSAGE_HTML);
-  }
-  try {
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    entries = enrich(await response.json());
-  } catch (error) {
-    setStatus("");
+    if (error.message == "offline") return showMessage(OFFLINE_MESSAGE);
+    if (error.message == "locked") return showMessage(LOCKED_MESSAGE_HTML);
     return showMessage("Could not load trades. Try reloading.");
   }
   if (!entries.length) {

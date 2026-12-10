@@ -21,9 +21,9 @@
     <header class="topbar">
       <h1>Charts <span id="status-text"></span></h1>
       <div class="topbar-controls">
-        <a class="button-link" href="/">Journal</a>
-        <a class="button-link" href="/patterns">Patterns</a>
-        <button class="secondary" id="reload-button" type="button">Reload</button>
+        <a class="button-link" href="/"><svg class="button-icon" aria-hidden="true"><use href="/icons.svg#journal"/></svg>Journal</a>
+        <a class="button-link" href="/patterns"><svg class="button-icon" aria-hidden="true"><use href="/icons.svg#patterns"/></svg>Patterns</a>
+        <button class="secondary" id="reload-button" type="button"><svg class="button-icon" aria-hidden="true"><use href="/icons.svg#reload"/></svg>Reload</button>
       </div>
     </header>
 
@@ -100,8 +100,6 @@
     </div>
   </main>
 
-  <script src="/calc.js"></script>
-  <script src="/charts.js"></script>
-  <script src="/charts-browser.js"></script>
+  <script type="module" src="/charts-browser.js"></script>
 </body>
 </html>

@@ -1,7 +1,9 @@
+import { entryDateOf, calculateTrade, sum, average, parseMarketCap } from "./calc.js";
+
 // Pattern analysis engine: pure functions, no DOM.
 // Needs calc.js loaded first (calculateTrade, parseMarketCap, entryDateOf, sum, average).
 
-const DEFAULT_MIN_SAMPLE = 5;
+export const DEFAULT_MIN_SAMPLE = 5;
 const UNKNOWN_LABEL = "Unknown";
 const NO_VALUE_LABEL = "(none)";
 const NO_STOP_LABEL = "No SL";
@@ -91,7 +93,7 @@ function weekdayOf(dateText) {
   return Number.isNaN(dayIndex) ? UNKNOWN_LABEL : WEEKDAY_LABELS[(dayIndex + 6) % 7];
 }
 
-function formatMarketCap(value) {
+export function formatMarketCap(value) {
   if (value == null) return "-";
   const units = [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "k"]];
   for (const [size, suffix] of units) if (value >= size) return +(value / size).toFixed(1) + suffix;
@@ -99,7 +101,7 @@ function formatMarketCap(value) {
 }
 
 // closed trades (with a PnL) plus the features every report slices by
-function enrichTrades(trades) {
+export function enrichTrades(trades) {
   const strategyLabels = new Map();
   const tagLabels = new Map();
   const entries = [];
@@ -130,7 +132,7 @@ function enrichTrades(trades) {
   return entries;
 }
 
-function filterEntries(entries, filters = {}) {
+export function filterEntries(entries, filters = {}) {
   const { range = null, strategy = "", review = "", minMarketCap = null, maxMarketCap = null } = filters;
   return entries.filter(entry => {
     const date = entryDateOf(entry.trade);
@@ -264,7 +266,7 @@ function buildFindings(report) {
 }
 
 // every report the patterns page shows, for one filtered set of entries
-function buildPatternsReport(entries, minSample = DEFAULT_MIN_SAMPLE) {
+export function buildPatternsReport(entries, minSample = DEFAULT_MIN_SAMPLE) {
   const report = {
     overview: summarizeEntries(entries, minSample),
     strategies: groupEntries(entries, entry => entry.strategy, { minSample }),

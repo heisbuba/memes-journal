@@ -1,25 +1,25 @@
 // Trade fields in form and CSV order
-const TRADE_FIELDS = [
+export const TRADE_FIELDS = [
   "Entry", "Ticker", "Strategy", "MC", "Entry Size", "Currency",
   "SL", "TP", "RRR", "PnL", "Exit MC", "Exit", "Review", "Tags", "Notes"
 ];
 const BREAK_EVEN_THRESHOLD = 0.01;
 
-const escapeCsvValue = value =>
+export const escapeCsvValue = value =>
   /[",\n\r]/.test(value) ? '"' + value.replace(/"/g, '""') + '"' : value;
 
 // normalises minues/dashes, time, and percent
 const normalizeDashes = text => String(text ?? "").replace(/[\u2212\u2013\u2014]/g, "-").trim();
 
-const parsePercent = text => {
+export const parsePercent = text => {
   const value = parseFloat(normalizeDashes(text).replace("%", ""));
   return isNaN(value) ? null : value / 100;
 };
 
-const CURRENCY_SYMBOLS = { USD: "$", NGN: "₦" };
+export const CURRENCY_SYMBOLS = { USD: "$", NGN: "₦" };
 const DEFAULT_CURRENCY = "NGN";
 
-const normalizeCurrency = text => {
+export const normalizeCurrency = text => {
   const code = String(text ?? "").trim().toUpperCase();
   return CURRENCY_SYMBOLS[code] ? code : DEFAULT_CURRENCY;
 };
@@ -31,7 +31,7 @@ const parseAmount = text => {
   return isNaN(value) ? null : value;
 };
 
-const formatMoney = (amount, currency) =>
+export const formatMoney = (amount, currency) =>
   (amount < 0 ? "-" : "") +
   CURRENCY_SYMBOLS[normalizeCurrency(currency)] +
   Math.abs(amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -51,12 +51,12 @@ function parseDateTime(text) {
   };
 }
 
-const entryDateOf = trade => parseDateTime(trade.Entry)?.date ?? "";
-const formatDateTime = text => (parseDateTime(text) ? String(text).trim().slice(0, 16).replace("T", " ") : "");
+export const entryDateOf = trade => parseDateTime(trade.Entry)?.date ?? "";
+export const formatDateTime = text => (parseDateTime(text) ? String(text).trim().slice(0, 16).replace("T", " ") : "");
 
 // Minutes between entry and exit. Null while the trade is open or a value is missing;
 // negative means the exit is before the entry (bad data).
-function computeHoldMinutes(trade) {
+export function computeHoldMinutes(trade) {
   const entry = parseDateTime(trade.Entry);
   const exit = parseDateTime(trade.Exit);
   return entry && exit ? exit.epochMinutes - entry.epochMinutes : null;
@@ -64,7 +64,7 @@ function computeHoldMinutes(trade) {
 
 // 18 -> "18m", 90 -> "1h 30m", 1458 -> "1d 18m", 12000 -> "1w 1d" (two largest non-zero units)
 const DURATION_UNITS = [["w", 7 * MINUTES_PER_DAY], ["d", MINUTES_PER_DAY], ["h", 60], ["m", 1]];
-function formatDuration(totalMinutes) {
+export function formatDuration(totalMinutes) {
   if (totalMinutes == null || !Number.isFinite(totalMinutes)) return "";
   let remaining = Math.round(totalMinutes);
   if (remaining <= 0) return "0m";
@@ -78,7 +78,7 @@ function formatDuration(totalMinutes) {
 }
 
 // derived numbers for one trade
-function calculateTrade(trade) {
+export function calculateTrade(trade) {
   const pnl = parsePercent(trade.PnL);
   const stopLoss = parsePercent(trade.SL);
   const takeProfit = parsePercent(trade.TP);
@@ -116,11 +116,11 @@ function calculateTrade(trade) {
   };
 }
 
-const sum = values => values.reduce((total, value) => total + value, 0);
-const average = values => values.length ? sum(values) / values.length : 0;
-const formatPercent = (fraction, decimals = 1) => (fraction * 100).toFixed(decimals) + "%";
-const signClass = value => (value > 0 ? "positive" : value < 0 ? "negative" : "");
-const escapeHtml = text =>
+export const sum = values => values.reduce((total, value) => total + value, 0);
+export const average = values => values.length ? sum(values) / values.length : 0;
+export const formatPercent = (fraction, decimals = 1) => (fraction * 100).toFixed(decimals) + "%";
+export const signClass = value => (value > 0 ? "positive" : value < 0 ? "negative" : "");
+export const escapeHtml = text =>
   String(text).replace(/[&<>]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[char]));
 const toPercentText = text => {
   const value = parseFloat(normalizeDashes(text).replace("%", ""));
@@ -128,7 +128,7 @@ const toPercentText = text => {
 };
 
 // normalises SL/TP/PnL > derives RRR and format average
-function finalizeTrade(trade) {
+export function finalizeTrade(trade) {
   ["SL", "TP", "PnL"].forEach(field => (trade[field] = toPercentText(trade[field])));
   trade.Currency = detectCurrency(trade["Entry Size"]);
   const amount = parseAmount(trade["Entry Size"]);
@@ -138,7 +138,7 @@ function finalizeTrade(trade) {
   return trade;
 }
 
-function summarizeByCurrency(metricsList) {
+export function summarizeByCurrency(metricsList) {
   const totals = {};
   metricsList.forEach(metrics => {
     if (metrics.amount == null || metrics.pnlAmount == null) return;
@@ -152,11 +152,11 @@ function summarizeByCurrency(metricsList) {
   return Object.values(totals);
 }
 
-const formatAverage = (values, format) => (values.length ? format(average(values)) : "-");
+export const formatAverage = (values, format) => (values.length ? format(average(values)) : "-");
 
 // normalize marketcap
 const MARKET_CAP_UNITS = { k: 1e3, m: 1e6, b: 1e9, t: 1e12 };
-const parseMarketCap = text => {
+export const parseMarketCap = text => {
   const match = /^\$?\s*([\d.,]+)\s*(k|m(?:m|il|illion)?|b(?:n|il|illion)?|t(?:n|ril|rillion)?)?$/i.exec(
     String(text || "").trim()
   );
@@ -167,7 +167,7 @@ const parseMarketCap = text => {
 };
 
 // calendar-window boundaries for the period selector
-function periodRange(period) {
+export function periodRange(period) {
   if (period === "all") return null;
   const now = new Date();
   const year = now.getFullYear();
@@ -191,7 +191,7 @@ function periodRange(period) {
   return null;
 }
 
-const PERIOD_OPTIONS_HTML = `
+export const PERIOD_OPTIONS_HTML = `
   <option value="all">All time</option>
   <optgroup label="Current">
     <option value="week">This week</option>

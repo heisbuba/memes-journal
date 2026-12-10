@@ -1,17 +1,26 @@
+import { byId } from "./dom.js";
+import { requestApi } from "./api.js";
+import { calculateTrade, sum, formatPercent, escapeHtml, formatAverage } from "./calc.js";
+
 // AI audit of the ticked trades
-const selectedTradeIds = new Set();
+export const selectedTradeIds = new Set();
+let getTrades, reloadTrades;
 const REPORT_SECTIONS = { worked: "What worked", leaks: "Leaks", patterns: "Patterns", rule: "One rule for next time" };
 let auditReportText = "";
 
-const selectedTrades = () => trades.filter(trade => selectedTradeIds.has(trade.id));
+const selectedTrades = () => getTrades().filter(trade => selectedTradeIds.has(trade.id));
 
-function updateAuditButton() {
+export function initAudit(options) {
+  ({ getTrades, reloadTrades } = options);
+}
+
+export function updateAuditButton() {
   const count = selectedTrades().length;
   byId("audit-button").disabled = !count;
   byId("audit-count").textContent = count ? `(${count})` : "";
 }
 
-function toggleAuditSelection(checkbox) {
+export function toggleAuditSelection(checkbox) {
   const tradeId = +checkbox.closest("tr").dataset.tradeId;
   checkbox.checked ? selectedTradeIds.add(tradeId) : selectedTradeIds.delete(tradeId);
   updateAuditButton();
@@ -42,23 +51,17 @@ async function runAudit() {
   if (!byId("audit-dialog").open) byId("audit-dialog").showModal();
 
   try {
-    const response = await fetch("/api/audit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ids: selection.map(trade => trade.id), summary })
-    });
-    if (response.status == 401) {
-      byId("audit-dialog").close();
-      return loadTrades();
-    }
-    const report = await response.json();
-    if (!response.ok) throw new Error(report.error);
+    const report = await requestApi("/api/audit", { method: "POST", body: { ids: selection.map(trade => trade.id), summary } });
     reportBox.innerHTML = Object.entries(REPORT_SECTIONS)
       .map(([key, title]) => `<h3>${title}</h3><p>${escapeHtml(report[key])}</p>`)
       .join("");
     auditReportText = Object.entries(REPORT_SECTIONS).map(([key, title]) => `${title}\n${report[key]}`).join("\n\n");
     byId("audit-copy-button").disabled = false;
   } catch (error) {
+    if (error.message == "locked") {
+      byId("audit-dialog").close();
+      return reloadTrades();
+    }
     reportBox.textContent = "Audit failed: " + error.message;
   }
   byId("audit-rerun-button").disabled = false;

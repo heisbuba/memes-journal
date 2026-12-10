@@ -189,6 +189,14 @@ h2 {
   display: none;
 }
 
+body[data-view="locked"] #lock-screen {
+  display: grid;
+}
+
+body[data-view="app"] #app {
+  display: block;
+}
+
 /* Top bar with global period selector */
 .topbar {
   display: flex;
@@ -238,7 +246,8 @@ h2 {
 }
 
 /* Card Action Button Bar */
-.card > p {
+.card > p,
+#trade-form > p {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -917,10 +926,14 @@ th.sortable:hover {
   height: 160px;
 }
 
-.chart-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
+.chart-lightbox[open] {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
   display: flex;
   flex-direction: column;
   background: rgba(0, 0, 0, 0.97);
@@ -1058,4 +1071,90 @@ th.sortable:hover {
   justify-content: flex-end;
   gap: 10px;
   margin-top: 16px;
+}
+
+.button-icon {
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  vertical-align: -3px;
+}
+
+.summary-table :is(th, td):not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tag input */
+tag-input {
+  display: block;
+  position: relative;
+}
+
+.tag-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.tag-box:focus-within {
+  border-color: var(--pri);
+}
+
+.tag-box input {
+  flex: 1;
+  width: auto;
+  min-width: 90px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--pri) 15%, transparent);
+  font-size: 14px;
+}
+
+.tag-chip button {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.tag-menu {
+  position: absolute;
+  z-index: 5;
+  width: 100%;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--card);
+}
+
+.tag-menu div {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.tag-menu div:hover,
+.tag-menu .highlighted {
+  background: color-mix(in srgb, var(--pri) 12%, transparent);
+}
+
+.two-column .summary-table :is(th, td) {
+  padding-inline: 8px;
 }

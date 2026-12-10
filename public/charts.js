@@ -1,10 +1,13 @@
+import { requestApi } from "./api.js";
+import { formatMoney, entryDateOf, formatDuration, calculateTrade, formatPercent, escapeHtml, signClass } from "./calc.js";
+
 const CHART_SLOTS = [["before", "Before"], ["after", "After"]];
 const MAX_CHART_BYTES = 5 * 1024 * 1024;
 const CHART_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const chartElement = id => document.getElementById(id);
 const chartUrl = key => "/api/images?key=" + encodeURIComponent(key);
 
-function chartSlotsHtml(trade) {
+export function chartSlotsHtml(trade) {
   return `<div class="chart-slots">${CHART_SLOTS.map(([slot, label]) => {
     const key = trade[slot + "Chart"];
     if (!key) {
@@ -19,25 +22,10 @@ function chartSlotsHtml(trade) {
   }).join("")}</div>`;
 }
 
-async function sendChart(method, tradeId, slot, image) {
-  let response;
-  try {
-    response = await fetch(`/api/images?id=${tradeId}&slot=${slot}`, {
-      method,
-      headers: image ? { "Content-Type": image.type } : {},
-      body: image
-    });
-  } catch (_) {
-    throw new Error("offline");
-  }
-  if (response.status == 401) throw new Error("locked");
-  if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
-    throw new Error(body.error || response.status);
-  }
-}
+const sendChart = (method, tradeId, slot, image) =>
+  requestApi(`/api/images?id=${tradeId}&slot=${slot}`, { method, body: image });
 
-function uploadChart(tradeId, slot, file) {
+export function uploadChart(tradeId, slot, file) {
   if (!CHART_TYPES.includes(file.type)) throw new Error("use a PNG, JPEG or WebP image");
   if (file.size > MAX_CHART_BYTES) throw new Error("image must be under 5 MB");
   return sendChart("PUT", tradeId, slot, file);
@@ -48,7 +36,7 @@ const removeChart = (tradeId, slot) => sendChart("DELETE", tradeId, slot);
 document.body.insertAdjacentHTML(
   "beforeend",
   `<input type="file" id="chart-file-input" accept="image/*" hidden>
-  <div id="chart-lightbox" class="chart-lightbox" hidden>
+  <dialog id="chart-lightbox" class="chart-lightbox">
     <div class="chart-lightbox-bar">
       <div class="chart-lightbox-group" id="chart-lightbox-modes">
         <button type="button" class="secondary" data-mode="before">Before</button>
@@ -68,7 +56,7 @@ document.body.insertAdjacentHTML(
       <img id="chart-lightbox-before" alt="Before chart">
       <img id="chart-lightbox-after" alt="After chart">
     </div>
-  </div>`
+  </dialog>`
 );
 
 const lightbox = { trades: [], index: 0, preferred: "before" };
@@ -140,11 +128,13 @@ function openLightbox(trade, slot, trades = [trade]) {
   lightbox.index = Math.max(index, 0);
   lightbox.preferred = slot;
   renderLightbox();
-  chartElement("chart-lightbox").hidden = false;
+  chartElement("chart-lightbox").showModal();
 }
 
-function closeLightbox() {
-  chartElement("chart-lightbox").hidden = true;
+const closeLightbox = () => chartElement("chart-lightbox").close();
+
+// frees the images once the viewer closes
+function clearLightboxImages() {
   CHART_SLOTS.forEach(([slot]) => chartElement("chart-lightbox-" + slot).removeAttribute("src"));
 }
 
@@ -167,15 +157,14 @@ chartElement("chart-lightbox-close").onclick = closeLightbox;
 chartElement("chart-lightbox").onclick = event => {
   if (event.target.id == "chart-lightbox" || event.target.id == "chart-lightbox-stage") closeLightbox();
 };
-document.addEventListener("keydown", event => {
-  if (chartElement("chart-lightbox").hidden) return;
-  if (event.key == "Escape") closeLightbox();
+chartElement("chart-lightbox").onclose = clearLightboxImages;
+chartElement("chart-lightbox").addEventListener("keydown", event => {
   if (event.key == "ArrowLeft") stepLightbox(-1);
   if (event.key == "ArrowRight") stepLightbox(1);
 });
 
 // upload, replace and remove from any page that shows chartSlotsHtml
-function createChartActions({ findTrade, reload, setStatus }) {
+export function createChartActions({ findTrade, reload, setStatus }) {
   const fileInput = chartElement("chart-file-input");
   let pending = null;
 
