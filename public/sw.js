@@ -1,4 +1,4 @@
-const CACHE = "journal-shell-v8";
+const CACHE = "memej_cache_v1";
 const SHELL = [
   "/",
   "/style.css",
@@ -10,7 +10,6 @@ const SHELL = [
   "/tag-input.js",
   "/icons.svg",
   "/theme.js",
-  "/audit.js",
   "/manifest.webmanifest",
   "/favicon.ico",
   "/favicon.svg",
