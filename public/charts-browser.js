@@ -1,5 +1,5 @@
 import { byId, setStatus } from "./dom.js";
-import { requestApi } from "./api.js";
+import { requestApi, lockSession } from "./api.js";
 import { entryDateOf, calculateTrade, formatPercent, escapeHtml, periodRange, PERIOD_OPTIONS_HTML, signClass } from "./calc.js";
 import { chartSlotsHtml, createChartActions } from "./charts.js";
 
@@ -174,7 +174,6 @@ async function loadTrades() {
 
 byId("period-select").innerHTML = PERIOD_OPTIONS_HTML;
 const savedParams = new URLSearchParams(location.search);
-byId("more-filters").open = ["period", "strategy", "result", "review"].some(key => savedParams.has(key));
 Object.entries(FILTER_IDS).forEach(([key, id]) => {
   if (key !== "strategy" && savedParams.has(key)) byId(id).value = savedParams.get(key);
 });
@@ -199,6 +198,7 @@ byId("next-page-button").onclick = () => {
   render();
 };
 byId("reload-button").addEventListener("click", loadTrades);
+byId("lock-button").addEventListener("click", () => lockSession().then(() => (location.href = "/")));
 window.addEventListener("online", loadTrades);
 
 byId("charts-grid").addEventListener("click", event => {

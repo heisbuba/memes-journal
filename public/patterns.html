@@ -9,8 +9,8 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#14171c" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7f9">
+  <script src="/theme.js"></script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Memes Journal">
@@ -24,19 +24,18 @@
         <a class="button-link" href="/"><svg class="button-icon" aria-hidden="true"><use href="/icons.svg#journal"/></svg>Journal</a>
         <a class="button-link" href="/charts"><svg class="button-icon" aria-hidden="true"><use href="/icons.svg#charts"/></svg>Charts</a>
         <button class="secondary" id="reload-button" type="button"><svg class="button-icon" aria-hidden="true"><use href="/icons.svg#reload"/></svg>Reload</button>
+        <div class="icon-toggle" role="radiogroup" aria-label="Theme">
+          <label title="Light"><input type="radio" name="theme" value="light" aria-label="Light"><svg class="button-icon" aria-hidden="true"><use href="/icons.svg#sun"/></svg></label>
+          <label title="Dark"><input type="radio" name="theme" value="dark" aria-label="Dark"><svg class="button-icon" aria-hidden="true"><use href="/icons.svg#moon"/></svg></label>
+        </div>
+        <button class="secondary icon-button" id="lock-button" title="Lock" aria-label="Lock"><svg class="button-icon" aria-hidden="true"><use href="/icons.svg#lock"/></svg></button>
       </div>
     </header>
 
     <div class="card">
-      <div class="form-grid">
-        <div>
-          <label for="period-select">Period</label>
-          <select id="period-select"></select>
-        </div>
-        <div>
-          <label for="strategy-filter">Strategy</label>
-          <select id="strategy-filter"></select>
-        </div>
+      <div class="filter-grid">
+        <div><label for="period-select">Period</label><select id="period-select"></select></div>
+        <div><label for="strategy-filter">Strategy</label><select id="strategy-filter"></select></div>
         <div>
           <label for="review-filter">Review</label>
           <select id="review-filter">
@@ -46,24 +45,10 @@
             <option value="Unplanned">Unplanned</option>
           </select>
         </div>
+        <div><label for="min-market-cap-filter">Min entry MC</label><input id="min-market-cap-filter" type="text" inputmode="text" placeholder="e.g. 50k"></div>
+        <div><label for="max-market-cap-filter">Max entry MC</label><input id="max-market-cap-filter" type="text" inputmode="text" placeholder="e.g. 1M"></div>
+        <div><label for="min-sample-input">Min trades per row</label><input id="min-sample-input" type="number" min="1" step="1" value="5"></div>
       </div>
-      <details class="more-filters">
-        <summary>More filters</summary>
-        <div class="form-grid">
-          <div>
-            <label for="min-market-cap-filter">Min entry MC</label>
-            <input id="min-market-cap-filter" type="text" inputmode="text" placeholder="e.g. 50k">
-          </div>
-          <div>
-            <label for="max-market-cap-filter">Max entry MC</label>
-            <input id="max-market-cap-filter" type="text" inputmode="text" placeholder="e.g. 1M">
-          </div>
-          <div>
-            <label for="min-sample-input">Min trades per row</label>
-            <input id="min-sample-input" type="number" min="1" step="1" value="5">
-          </div>
-        </div>
-      </details>
       <div class="note-text" id="filter-note"></div>
     </div>
 

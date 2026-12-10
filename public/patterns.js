@@ -1,5 +1,5 @@
 import { byId, setStatus } from "./dom.js";
-import { requestApi } from "./api.js";
+import { requestApi, lockSession } from "./api.js";
 import { formatDuration, formatPercent, escapeHtml, parseMarketCap, periodRange, PERIOD_OPTIONS_HTML, signClass } from "./calc.js";
 import { DEFAULT_MIN_SAMPLE, formatMarketCap, enrichTrades, filterEntries, buildPatternsReport } from "./patterns-engine.js";
 
@@ -266,6 +266,7 @@ byId("period-select").innerHTML = PERIOD_OPTIONS_HTML;
 ["period-select", "strategy-filter", "review-filter", "min-market-cap-filter", "max-market-cap-filter", "min-sample-input"]
   .forEach(id => byId(id).addEventListener("change", () => allEntries.length && renderPatterns()));
 byId("reload-button").addEventListener("click", loadTrades);
+byId("lock-button").addEventListener("click", () => lockSession().then(() => (location.href = "/")));
 
 function wireToggle(containerId, stateKey) {
   const container = byId(containerId);

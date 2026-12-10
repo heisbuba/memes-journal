@@ -9,8 +9,8 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#14171c" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7f9">
+  <script src="/theme.js"></script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Memes Journal">
@@ -64,12 +64,11 @@
         <select id="period-select" class="period-select" aria-label="Period filter"></select>
         <a class="button-link" href="/patterns"><svg class="button-icon" aria-hidden="true"><use href="/icons.svg#patterns"/></svg>Patterns</a>
         <a class="button-link" href="/charts"><svg class="button-icon" aria-hidden="true"><use href="/icons.svg#charts"/></svg>Charts</a>
-        <button class="secondary" id="lock-button" title="Lock" aria-label="Lock">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-        </button>
+        <div class="icon-toggle" role="radiogroup" aria-label="Theme">
+          <label title="Light"><input type="radio" name="theme" value="light" aria-label="Light"><svg class="button-icon" aria-hidden="true"><use href="/icons.svg#sun"/></svg></label>
+          <label title="Dark"><input type="radio" name="theme" value="dark" aria-label="Dark"><svg class="button-icon" aria-hidden="true"><use href="/icons.svg#moon"/></svg></label>
+        </div>
+        <button class="secondary icon-button" id="lock-button" title="Lock" aria-label="Lock"><svg class="button-icon" aria-hidden="true"><use href="/icons.svg#lock"/></svg></button>
       </div>
     </header>
 
@@ -117,19 +116,19 @@
       <div class="stats-grid" id="stats-summary"></div>
     </div>
 
-    <div class="card table-scroll">
-      <h2>By Strategy</h2>
-      <table id="strategy-table" class="summary-table"></table>
-    </div>
-    <div class="two-column">
-      <div class="card table-scroll">
+    <div class="summary-grid">
+      <section class="card">
+        <h2>By Strategy</h2>
+        <div class="table-scroll"><table id="strategy-table" class="summary-table"></table></div>
+      </section>
+      <section class="card">
         <h2>By Time of Day</h2>
-        <table id="time-of-day-table" class="summary-table"></table>
-      </div>
-      <div class="card table-scroll">
+        <div class="table-scroll"><table id="time-of-day-table" class="summary-table"></table></div>
+      </section>
+      <section class="card">
         <h2>By Review</h2>
-        <table id="review-table" class="summary-table"></table>
-      </div>
+        <div class="table-scroll"><table id="review-table" class="summary-table"></table></div>
+      </section>
     </div>
 
     <div class="card table-scroll">

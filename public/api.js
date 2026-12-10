@@ -16,3 +16,6 @@ export async function requestApi(path, { method = "GET", body } = {}) {
   if (!response.ok || result == null) throw new Error(result?.error || "HTTP " + response.status);
   return result;
 }
+
+// Ends the session on the server
+export const lockSession = () => fetch("/api/login", { method: "DELETE" });

@@ -1,29 +1,21 @@
+/* Theme follows the system until the toggle sets data-theme (see theme.js) */
 :root {
   color-scheme: light dark;
-  --bg: #f6f7f9;
-  --card: #ffffff;
-  --tx: #1b1f24;
-  --mut: #6b7280;
-  --bd: #d9dde3;
-  --pri: #1f3864;
-  --g: #0a7a3d;
-  --r: #c0262d;
+  --bg: light-dark(#f6f7f9, #14171c);
+  --card: light-dark(#ffffff, #1d2127);
+  --tx: light-dark(#1b1f24, #e8eaed);
+  --mut: light-dark(#6b7280, #9aa3ae);
+  --bd: light-dark(#d9dde3, #333a44);
+  --pri: light-dark(#1f3864, #6f93d6);
+  --on-pri: light-dark(#ffffff, #0b1220);
+  --g: light-dark(#0a7a3d, #4cc57f);
+  --r: light-dark(#c0262d, #ff7b80);
   --radius: 8px;
   --space: 12px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #14171c;
-    --card: #1d2127;
-    --tx: #e8eaed;
-    --mut: #9aa3ae;
-    --bd: #333a44;
-    --pri: #6f93d6;
-    --g: #4cc57f;
-    --r: #ff7b80;
-  }
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 * {
   box-sizing: border-box;
@@ -301,7 +293,7 @@ select:focus,
 textarea:focus {
   outline: none;
   border-color: var(--pri);
-  box-shadow: 0 0 0 2px rgba(31, 56, 100, 0.15);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pri) 25%, transparent);
 }
 
 textarea {
@@ -323,7 +315,7 @@ button {
   border: 1px solid transparent;
   border-radius: 6px;
   background: var(--pri);
-  color: #ffffff;
+  color: var(--on-pri);
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
@@ -383,24 +375,58 @@ button:disabled {
   font-weight: 500;
 }
 
-#lock-button {
-  gap: 6px;
+/* Icon-only controls: lock button and light/dark switch */
+.icon-button {
+  width: 42px;
+  padding: 0;
 }
 
-#lock-button svg {
-  flex-shrink: 0;
+.icon-button .button-icon,
+.icon-toggle .button-icon {
+  margin: 0;
+  vertical-align: middle;
+}
+
+.icon-toggle {
+  display: inline-flex;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  overflow: clip;
+}
+
+.icon-toggle label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  color: var(--mut);
+  cursor: pointer;
+}
+
+.icon-toggle label:has(:checked) {
+  background: color-mix(in srgb, var(--pri) 16%, transparent);
+  color: var(--pri);
+}
+
+.icon-toggle label:has(:focus-visible) {
+  outline: 2px solid var(--pri);
+  outline-offset: -2px;
+}
+
+.icon-toggle input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 
 #export-csv-button svg {
   vertical-align: middle;
 }
 
-/* center the label by cap height so it lines up with the icon in any font */
-@supports (text-box: trim-both cap alphabetic) {
-  #lock-button span {
-    text-box: trim-both cap alphabetic;
-  }
-}
 /* Two-column layout */
 .two-column {
   display: grid;
@@ -507,13 +533,6 @@ tr.notes-row:hover {
   font-variant-numeric: tabular-nums;
 }
 
-/* Summary Tables */
-#strategy-table th:nth-child(n+2), #strategy-table td:nth-child(n+2),
-#time-review-table th:nth-child(n+2), #time-review-table td:nth-child(n+2) {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Colors for Wins / Losses */
 .positive, i.positive {
   color: var(--g);
@@ -547,14 +566,40 @@ td a:hover {
   background: rgba(128, 128, 128, 0.1);
 }
 
+/* Sortable header: the button fills the cell and the arrow keeps its own width */
 th.sortable {
-  user-select: none;
-  cursor: pointer;
+  padding: 0;
 }
 
-th.sortable:hover {
+.sort-button {
+  all: unset;
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: inherit;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sort-button:hover,
+th[aria-sort] {
   color: var(--tx);
 }
+
+.sort-button:focus-visible {
+  outline: 2px solid var(--pri);
+  outline-offset: -2px;
+}
+
+.sort-arrow {
+  display: inline-block;
+  width: 1em;
+  font-size: 10px;
+  text-align: center;
+}
+
+th[aria-sort="ascending"] .sort-arrow::after { content: "▲"; }
+th[aria-sort="descending"] .sort-arrow::after { content: "▼"; }
 
 /* Mobile & Small Screens */
 @media (max-width: 640px) {
@@ -698,16 +743,15 @@ th.sortable:hover {
   margin-bottom: 0;
 }
 
-.more-filters {
-  margin-top: 10px;
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space);
 }
 
-.more-filters summary {
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--mut);
-  margin-bottom: 10px;
+@media (min-width: 721px) {
+  .filter-grid.four-columns { grid-template-columns: repeat(4, 1fr); }
+  .filter-grid.four-columns .span-2-columns { grid-column: span 2; }
 }
 
 .toggle-bar {
@@ -936,7 +980,7 @@ th.sortable:hover {
   border: 0;
   display: flex;
   flex-direction: column;
-  background: rgba(0, 0, 0, 0.97);
+  background: var(--bg);
 }
 
 .chart-lightbox-bar {
@@ -971,20 +1015,20 @@ th.sortable:hover {
   min-width: 48px;
   text-align: center;
   font-size: 12px;
-  color: #aab0b8;
+  color: var(--mut);
 }
 
 .chart-lightbox-caption {
   padding: 0 14px 8px;
   font-size: 13px;
   line-height: 1.5;
-  color: #e8eaed;
+  color: var(--tx);
 }
 
 .chart-lightbox-meta,
 .chart-lightbox-notes {
   font-size: 12px;
-  color: #aab0b8;
+  color: var(--mut);
 }
 
 .chart-lightbox-notes {
@@ -1155,6 +1199,17 @@ tag-input {
   background: color-mix(in srgb, var(--pri) 12%, transparent);
 }
 
-.two-column .summary-table :is(th, td) {
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.summary-grid .card {
+  margin-bottom: 0;
+}
+
+.summary-grid .summary-table :is(th, td) {
   padding-inline: 8px;
 }

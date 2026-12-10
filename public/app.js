@@ -1,6 +1,6 @@
 import "./tag-input.js";
 import { byId, setStatus } from "./dom.js";
-import { requestApi } from "./api.js";
+import { requestApi, lockSession } from "./api.js";
 import { TRADE_FIELDS, escapeCsvValue, parsePercent, CURRENCY_SYMBOLS, normalizeCurrency, formatMoney, entryDateOf, computeHoldMinutes, formatDuration, calculateTrade, sum, average, formatPercent, escapeHtml, finalizeTrade, summarizeByCurrency, formatAverage, parseMarketCap, periodRange, PERIOD_OPTIONS_HTML, signClass, formatDateTime } from "./calc.js";
 import { chartSlotsHtml, uploadChart, createChartActions } from "./charts.js";
 import { selectedTradeIds, initAudit, updateAuditButton, toggleAuditSelection } from "./audit.js";
@@ -99,6 +99,9 @@ const SORT_VALUE_GETTERS = {
   Review: entry => entry.trade.Review || null,
   Tags: entry => (entry.trade.Tags || "").toLowerCase() || null
 };
+
+// text and time columns sort A-Z first; numbers and dates start with the biggest or newest
+const ASCENDING_FIRST = new Set(["Ticker", "Strategy", "Result", "Time of day", "Review", "Tags"]);
 
 function renderJournal() {
   const range = periodRange(selectedPeriod);
@@ -219,7 +222,8 @@ function renderJournal() {
   updateAuditButton();
   byId("trades-table").innerHTML =
     `<tr><th></th>${headerColumns.map(column =>
-      `<th class="sortable" data-column="${column}">${column}${sortColumn == column ? (sortDirection > 0 ? " ▲" : " ▼") : ""}</th>`
+      `<th class="sortable" data-column="${column}"${sortColumn == column ? ` aria-sort="${sortDirection > 0 ? "ascending" : "descending"}"` : ""}>` +
+      `<button type="button" class="sort-button">${column}<span class="sort-arrow" aria-hidden="true"></span></button></th>`
     ).join("")}<th></th></tr>` +
     pageEntries
       .map(({ trade, index, metrics }) => {
@@ -378,13 +382,15 @@ document.addEventListener("paste", event => {
 });
 
 byId("trades-table").onclick = async event => {
-  const header = event.target.closest && event.target.closest("th[data-column]");
-  if (header) {
-    const column = header.dataset.column;
-    sortDirection = sortColumn == column ? -sortDirection : 1;
+  const sortButton = event.target.closest(".sort-button");
+  if (sortButton) {
+    const { column } = sortButton.closest("th").dataset;
+    sortDirection = sortColumn == column ? -sortDirection : ASCENDING_FIRST.has(column) ? 1 : -1;
     sortColumn = column;
     currentPage = 0;
-    return renderJournal();
+    renderJournal();
+    byId("trades-table").querySelector(`th[data-column="${column}"] button`).focus();
+    return;
   }
   if (event.target.closest(".select-cell")) {
     if (event.target.matches("input")) toggleAuditSelection(event.target);
@@ -494,7 +500,7 @@ pinToggleButton.onmousedown = event => event.preventDefault(); // keep the keybo
 pinToggleButton.onclick = () => setPinVisible(pinInput.type == "password");
 
 byId("lock-button").onclick = async () => {
-  await fetch("/api/login", { method: "DELETE" });
+  await lockSession();
   trades = [];
   renderJournal();
   setStatus("");
