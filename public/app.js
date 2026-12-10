@@ -3,7 +3,6 @@ import { byId, setStatus } from "./dom.js";
 import { requestApi, lockSession } from "./api.js";
 import { TRADE_FIELDS, escapeCsvValue, parsePercent, CURRENCY_SYMBOLS, normalizeCurrency, formatMoney, entryDateOf, computeHoldMinutes, formatDuration, calculateTrade, sum, average, formatPercent, escapeHtml, finalizeTrade, summarizeByCurrency, formatAverage, parseMarketCap, periodRange, PERIOD_OPTIONS_HTML, signClass, formatDateTime } from "./calc.js";
 import { chartSlotsHtml, uploadChart, createChartActions } from "./charts.js";
-import { selectedTradeIds, initAudit, updateAuditButton, toggleAuditSelection } from "./audit.js";
 
 let trades = [];
 
@@ -219,9 +218,8 @@ function renderJournal() {
   byId("prev-page-button").disabled = currentPage <= 0;
   byId("next-page-button").disabled = currentPage >= pageCount - 1;
 
-  updateAuditButton();
   byId("trades-table").innerHTML =
-    `<tr><th></th>${headerColumns.map(column =>
+    `<tr>${headerColumns.map(column =>
       `<th class="sortable" data-column="${column}"${sortColumn == column ? ` aria-sort="${sortDirection > 0 ? "ascending" : "descending"}"` : ""}>` +
       `<button type="button" class="sort-button">${column}<span class="sort-arrow" aria-hidden="true"></span></button></th>`
     ).join("")}<th></th></tr>` +
@@ -229,13 +227,12 @@ function renderJournal() {
       .map(({ trade, index, metrics }) => {
         const isExpanded = expandedTradeIds.has(trade.id);
         const notesRow = isExpanded
-          ? `<tr class="notes-row" name="notes" data-trade-id="${trade.id}"><td colspan="${headerColumns.length + 2}"><div class="notes-text">${
+          ? `<tr class="notes-row" name="notes" data-trade-id="${trade.id}"><td colspan="${headerColumns.length + 1}"><div class="notes-text">${
               trade.Notes ? escapeHtml(trade.Notes) : "<em>No notes for this trade.</em>"
             }</div>${chartSlotsHtml(trade)}</td></tr>`
           : "";
         return (
           `<tr class="trade-row${isExpanded ? " expanded" : ""}" data-trade-id="${trade.id}">` +
-          `<td class="select-cell"><input type="checkbox" aria-label="Select ${escapeHtml(trade.Ticker)}"${selectedTradeIds.has(trade.id) ? " checked" : ""}></td>` +
           headerColumns.map(column => cellFor(column, trade, metrics)).join("") +
           `<td>${trade.beforeChart || trade.afterChart ? '<span title="Has charts">📷</span> ' : ""}` +
           `<a href="#" data-index="${index}" class="edit-link" title="Edit">✎</a> ` +
@@ -392,10 +389,6 @@ byId("trades-table").onclick = async event => {
     byId("trades-table").querySelector(`th[data-column="${column}"] button`).focus();
     return;
   }
-  if (event.target.closest(".select-cell")) {
-    if (event.target.matches("input")) toggleAuditSelection(event.target);
-    return;
-  }
   const chartButton = event.target.closest("[data-chart-action]");
   if (chartButton) {
     event.preventDefault();
@@ -520,7 +513,6 @@ periodSelect.onchange = event => {
   renderJournal();
 };
 
-initAudit({ getTrades: () => trades, reloadTrades: loadTrades });
 byId("reload-button").onclick = loadTrades;
 fieldInput("Entry").value = nowLocalInput();
 loadTrades();
