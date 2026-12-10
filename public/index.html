@@ -135,6 +135,7 @@
           <option value="50">50 / page</option>
           <option value="100">100 / page</option>
         </select>
+        <button id="audit-button" disabled>✦ Audit selected <span id="audit-count"></span></button>
       </div>
       <table id="trades-table"></table>
       <div class="pagination">
@@ -145,8 +146,20 @@
     </div>
   </main>
 
+  <dialog id="audit-dialog" aria-labelledby="audit-title">
+    <h2 id="audit-title">AI audit</h2>
+    <div class="stats-grid" id="audit-summary"></div>
+    <div id="audit-report" aria-live="polite"></div>
+    <form method="dialog" class="audit-actions">
+      <button class="secondary">Close</button>
+      <button type="button" class="secondary" id="audit-copy-button">Copy</button>
+      <button type="button" id="audit-rerun-button">Run again</button>
+    </form>
+  </dialog>
+
   <script src="calc.js"></script>
   <script src="charts.js"></script>
   <script src="app.js"></script>
+  <script src="audit.js"></script>
 </body>
 </html>

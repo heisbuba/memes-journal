@@ -235,19 +235,20 @@ function renderJournal() {
   byId("next-page-button").disabled = currentPage >= pageCount - 1;
 
   byId("trades-table").innerHTML =
-    `<tr>${headerColumns.map(column =>
+    `<tr><th></th>${headerColumns.map(column =>
       `<th class="sortable" data-column="${column}">${column}${sortColumn == column ? (sortDirection > 0 ? " ▲" : " ▼") : ""}</th>`
     ).join("")}<th></th></tr>` +
     pageEntries
       .map(({ trade, index, metrics }) => {
         const isExpanded = expandedTradeIds.has(trade.id);
         const notesRow = isExpanded
-          ? `<tr class="notes-row" name="notes" data-trade-id="${trade.id}"><td colspan="${headerColumns.length + 1}"><div class="notes-text">${
+          ? `<tr class="notes-row" name="notes" data-trade-id="${trade.id}"><td colspan="${headerColumns.length + 2}"><div class="notes-text">${
               trade.Notes ? escapeHtml(trade.Notes) : "<em>No notes for this trade.</em>"
             }</div>${chartSlotsHtml(trade)}</td></tr>`
           : "";
         return (
           `<tr class="trade-row${isExpanded ? " expanded" : ""}" data-trade-id="${trade.id}">` +
+          `<td class="select-cell"><input type="checkbox" aria-label="Select ${escapeHtml(trade.Ticker)}"${selectedTradeIds.has(trade.id) ? " checked" : ""}></td>` +
           headerColumns.map(column => cellFor(column, trade, metrics)).join("") +
           `<td>${trade.beforeChart || trade.afterChart ? '<span title="Has charts">📷</span> ' : ""}` +
           `<a href="#" data-index="${index}" class="edit-link" title="Edit">✎</a> ` +
@@ -400,6 +401,10 @@ byId("trades-table").onclick = async event => {
     sortColumn = column;
     currentPage = 0;
     return renderJournal();
+  }
+  if (event.target.closest(".select-cell")) {
+    if (event.target.matches("input")) toggleAuditSelection(event.target);
+    return;
   }
   const chartButton = event.target.closest("[data-chart-action]");
   if (chartButton) {
