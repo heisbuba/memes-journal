@@ -1,1 +1,474 @@
+/* Shared by every page: reset, top bar, cards, forms, buttons, tables, pagination */
+* {
+  box-sizing: border-box;
+}
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0 auto;
+  padding: var(--page-pad);
+  max-width: 1200px;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--tx);
+  font: 15px/1.5 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Top bar: brand, page tabs, then the page controls */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.brand i {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--pri);
+  color: var(--on-pri);
+  font-size: 14px;
+  font-style: normal;
+}
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.period-select {
+  width: auto;
+  min-height: 42px;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+}
+
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  color: var(--mut);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tabs a:hover {
+  color: var(--tx);
+}
+
+.tabs a[aria-current="page"] {
+  background: var(--card);
+  color: var(--tx);
+  box-shadow: 0 1px 2px rgba(20, 27, 45, 0.12);
+}
+
+.tabs a:focus-visible {
+  outline: 2px solid var(--pri);
+  outline-offset: 1px;
+}
+
+/* Cards */
+.card {
+  margin-bottom: 16px;
+  padding: 18px;
+  border: 1px solid var(--bd);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(20, 27, 45, 0.06);
+}
+
+/* Form controls */
+label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--mut);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--tx);
+  font: inherit;
+  font-size: 16px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--pri);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pri) 25%, transparent);
+}
+
+textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+/* Elements with the hidden attribute stay hidden even when a rule sets display */
+[hidden] {
+  display: none !important;
+}
+
+/* Buttons */
+button,
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--pri);
+  color: var(--on-pri);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+button:hover {
+  opacity: 0.92;
+}
+
+button.secondary,
+.button-link {
+  border-color: var(--bd);
+  background: transparent;
+  color: var(--pri);
+  text-decoration: none;
+}
+
+button.secondary:hover,
+.button-link:hover {
+  border-color: var(--pri);
+  background: rgba(128, 128, 128, 0.08);
+  opacity: 1;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.button-icon {
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  vertical-align: -3px;
+}
+
+/* Icon-only controls: lock button, download button and the light/dark switch */
+.icon-button {
+  width: 42px;
+  padding: 0;
+}
+
+.icon-button .button-icon,
+.icon-toggle .button-icon {
+  margin: 0;
+  vertical-align: middle;
+}
+
+.icon-toggle {
+  display: inline-flex;
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-sm);
+  overflow: clip;
+}
+
+.icon-toggle label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  color: var(--mut);
+  cursor: pointer;
+}
+
+.icon-toggle label:has(:checked) {
+  background: color-mix(in srgb, var(--pri) 16%, transparent);
+  color: var(--pri);
+}
+
+.icon-toggle label:has(:focus-visible) {
+  outline: 2px solid var(--pri);
+  outline-offset: -2px;
+}
+
+.icon-toggle input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Layout helpers */
+.two-column {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space);
+}
+
+/* KPI tiles (Patterns overview) */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.stat-card {
+  padding: 12px 10px;
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  text-align: center;
+}
+
+.stat-card .stat-value {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.stat-card .stat-label {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mut);
+}
+
+/* Tables, toolbar and pagination */
+.table-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+#search-input {
+  flex: 1;
+  min-width: 200px;
+}
+
+#page-size-select {
+  width: auto;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--bd);
+  text-align: left;
+  white-space: nowrap;
+}
+
+tbody tr:hover {
+  background-color: rgba(128, 128, 128, 0.04);
+}
+
+th {
+  background: var(--card);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mut);
+}
+
+.pagination {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+#page-info {
+  order: -1;
+  margin-right: auto;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.muted {
+  color: var(--mut);
+}
+
+.positive,
+i.positive {
+  color: var(--g);
+  font-style: normal;
+}
+
+.negative,
+i.negative {
+  color: var(--r);
+  font-style: normal;
+}
+
+#status-text {
+  margin-left: 8px;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--mut);
+}
+
+/* Desktop: the top bar stays in view while scrolling */
+@media (min-width: 861px) {
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin: 0 calc(var(--page-pad) * -1) 16px;
+    padding: 10px var(--page-pad);
+    border-bottom: 1px solid var(--bd);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+  }
+}
+
+@media (min-width: 721px) {
+  .filter-grid.four-columns {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .filter-grid.four-columns .span-2-columns {
+    grid-column: span 2;
+  }
+}
+
+/* Tablets and phones: tabs get their own full-width row */
+@media (max-width: 860px) {
+  .tabs {
+    order: 1;
+    width: 100%;
+  }
+
+  .tabs a {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --page-pad: 12px;
+  }
+
+  .card {
+    margin-bottom: 12px;
+    padding: 14px;
+  }
+
+  .topbar-controls {
+    width: 100%;
+  }
+
+  .period-select {
+    flex: 1 1 auto;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .two-column {
+    grid-template-columns: 1fr;
+  }
+
+  table {
+    font-size: 13px;
+  }
+
+  th,
+  td {
+    padding: 8px 10px;
+  }
+
+  button,
+  .button-link {
+    flex: 1 1 auto;
+    min-width: 120px;
+  }
+
+  .topbar-controls .icon-button {
+    flex: none;
+    min-width: 42px;
+  }
+}

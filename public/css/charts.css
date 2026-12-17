@@ -1,0 +1,217 @@
+/* Trade charts: chart slots, charts browser cards and the viewer (journal and charts pages) */
+/* Trade charts */
+.chart-slots {
+  position: sticky;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+  width: min(720px, calc(100vw - 72px));
+  padding: 4px 0 8px;
+}
+
+.chart-slot {
+  flex: 1 1 280px;
+  margin: 0;
+}
+
+.chart-empty {
+  min-height: 90px;
+  color: var(--mut);
+}
+
+.chart-thumb {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  background: var(--bg);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius);
+  cursor: zoom-in;
+}
+
+.chart-slot figcaption {
+  margin-top: 4px;
+  font-size: 0.85em;
+  color: var(--mut);
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 16px;
+}
+
+#charts-app #search-input {
+  min-width: 0;
+}
+
+.chart-card {
+  background: var(--bg);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+
+.chart-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.chart-card-head span {
+  display: block;
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.chart-card-result {
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.chart-card .chart-slots {
+  position: static;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 8px;
+  width: auto;
+  padding: 0;
+}
+
+.chart-card .chart-slot {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.chart-card .chart-thumb {
+  height: 160px;
+  max-height: none;
+}
+
+.chart-card .chart-empty {
+  height: 160px;
+}
+
+.chart-lightbox[open] {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.chart-lightbox-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.chart-lightbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-lightbox-bar button,
+.chart-lightbox-bar .button-link {
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+
+.chart-lightbox-bar button.active {
+  border-color: var(--pri);
+  background: rgba(128, 128, 128, 0.25);
+}
+
+#chart-lightbox-count {
+  min-width: 48px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.chart-lightbox-caption {
+  padding: 0 14px 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--tx);
+}
+
+.chart-lightbox-meta,
+.chart-lightbox-notes {
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.chart-lightbox-notes {
+  max-height: 3.2em;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+.chart-lightbox-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 8px;
+  padding: 0 8px 8px;
+}
+
+.chart-lightbox-stage img {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 720px) {
+  .chart-lightbox-stage.compare {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 640px) {
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-card .chart-slots {
+    flex-direction: column;
+  }
+
+  .chart-card .chart-thumb {
+    height: auto;
+    max-height: 220px;
+  }
+
+  .chart-card .chart-empty {
+    height: 80px;
+  }
+}
+
+.chart-card-meta {
+  margin: -2px 0 8px;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.chart-slot figcaption a {
+  color: var(--pri);
+}
