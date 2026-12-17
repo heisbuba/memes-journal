@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Memes Trading Journal",
-  "short_name": "Memes Journal",
+  "name": "Memecoin Trading Journal",
+  "short_name": "Journal",
   "description": "My personal memecoins trading journal.",
   "start_url": "/",
   "scope": "/",
